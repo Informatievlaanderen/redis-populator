@@ -59,9 +59,9 @@ jobs:
     needs: [ set-release-version ]
     if: ${{ (github.repository_owner == 'Informatievlaanderen') && (needs.set-release-version.outputs.version != 'none') }}
     with:
-      registry: ${{ vars.VBR_DEVOPS_DOCKER_REGISTRY }}/redis
-      image-file: redis-populator-image.tar
-      image-name: redis-populator
+      registry: ${{ vars.VBR_DEVOPS_DOCKER_REGISTRY }}/main
+      image-file: cache-populator-image.tar
+      image-name: cache-populator
       test-project: Be.Vlaanderen.Basisregisters.Redis.Populator.Tests
       build-project: Be.Vlaanderen.Basisregisters.Redis.Populator
       semver: ${{ needs.set-release-version.outputs.version }}
@@ -150,6 +150,8 @@ jobs:
       shell: bash
 
   push_images:
+    permissions:
+      id-token: write
     if: needs.release.outputs.version != 'none'
     needs: [ release ]
     name: Push images
@@ -159,7 +161,7 @@ jobs:
         uses: actions/download-artifact@v8
         continue-on-error: false
         with:
-          name: redis-populator-${{ needs.release.outputs.version }}
+          name: cache-populator-${{ needs.release.outputs.version }}
           path: ~/
 
       - name: Load artifact
@@ -168,25 +170,23 @@ jobs:
           echo $IMAGE-image.tar
           docker image load -i ~/$IMAGE-image.tar
         env:
-          IMAGE: redis-populator
+          IMAGE: cache-populator
 
       - name: Configure AWS credentials
-        if: needs.release.outputs.version != 'none'
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          aws-access-key-id: ${{ secrets.VBR_AWS_ACCESS_KEY_ID_DEVOPS }}
-          aws-secret-access-key: ${{ secrets.VBR_AWS_SECRET_ACCESS_KEY_DEVOPS }}
+          role-to-assume: ${{ secrets.VBR_AWS_CICD_ROLE }}
           aws-region: ${{ secrets.VBR_AWS_REGION_PRD }}
 
       - name: Login to Amazon ECR
-        if: needs.release.outputs.version != 'none'
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Push to ECR
         if: needs.release.outputs.version != 'none'
         shell: bash
         run: |
-          docker push $BUILD_DOCKER_REGISTRY/redis/redis-populator:$SEMVER
+          echo $IMAGE:$SEMVER
+          docker push $BUILD_DOCKER_REGISTRY/main/cache-populator:$SEMVER
         env:
           BUILD_DOCKER_REGISTRY: ${{ secrets.VBR_DEVOPS_DOCKER_REGISTRY }}
           SEMVER: ${{ needs.release.outputs.version }}

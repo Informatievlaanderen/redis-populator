@@ -1,3 +1,10 @@
+## [9.2.1](https://github.com/informatievlaanderen/redis-populator/compare/v9.2.0...v9.2.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **ci:** push images to new repository ([30b515d](https://github.com/informatievlaanderen/redis-populator/commit/30b515d9b6cfffc3051fc7e67363ee8f71c928af))
+
 # [9.2.0](https://github.com/informatievlaanderen/redis-populator/compare/v9.1.0...v9.2.0) (2026-10-08)
 
 
